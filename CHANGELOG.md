@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.3...v1.1.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep Kitty images and real cell sizes in herdr desktop ([#19](https://github.com/MattJColes/herdr-ios-simulator/issues/19)) ([3a1c102](https://github.com/MattJColes/herdr-ios-simulator/commit/3a1c102ec43b849189bb5c223f9a3a5708398de0))
+
 ## [1.1.3](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.2...v1.1.3) (2026-11-27)
 
 
