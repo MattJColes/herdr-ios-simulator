@@ -166,6 +166,9 @@ fn paint(out: &mut Vec<u8>, s: &str, fg: Rgb, bg: Rgb) {
 }
 
 fn clip(s: &str, n: usize) -> String {
+    if n == 0 {
+        return String::new(); // no room even for the ellipsis
+    }
     if s.chars().count() <= n {
         return s.to_string();
     }
@@ -180,9 +183,17 @@ fn header_line(cols: u16, title: (&str, &str), status: (&str, Rgb), hover: Optio
     let mut out = Vec::new();
     let _ = queue!(out, cursor::MoveTo(0, 0));
     let buttons_w = BUTTONS.iter().map(|b| if b.is_some() { BUTTON_COLS } else { 1 }).sum::<u16>() + 1;
-    let left = format!(" {} ", title.0);
-    let os = format!("· {}  ", title.1);
-    let room = (cols.saturating_sub(buttons_w) as usize).saturating_sub(left.chars().count() + os.chars().count());
+    let avail = cols.saturating_sub(buttons_w) as usize;
+    let (mut left, mut os) = (format!(" {} ", title.0), format!("· {}  ", title.1));
+    // Status (a pick prompt, an error) matters more than the device name: drop the OS, then the name, to fit it.
+    let want = status.0.chars().count();
+    if want > 0 && avail < left.chars().count() + os.chars().count() + want {
+        os.clear();
+        if avail < left.chars().count() + want {
+            left = " ".into();
+        }
+    }
+    let room = avail.saturating_sub(left.chars().count() + os.chars().count());
     let text = clip(status.0, room);
     paint(&mut out, &left, FG, BAR);
     paint(&mut out, &os, DIM, BAR);
@@ -644,6 +655,44 @@ mod tests {
         // Hovering the close button places its pill over all 4 cells; the others are bare icons.
         assert_eq!(slots.last(), Some(&(79 - BUTTON_COLS, PILL_BASE + 4, BUTTON_COLS)));
         assert_eq!(slots[0], (hits[0].x0 + 1, ICON_BASE, 2));
+    }
+
+    #[test]
+    fn narrow_pane_header_with_status_does_not_panic() {
+        // 48 cols leaves no room for status text after the title and buttons.
+        let (_, hits, _) = header_line(48, ("iPhone 18 Pro", "iOS 27.2"), ("Home (Ctrl-O)", FG), Some(30), true);
+        assert_eq!(hits.len(), 5);
+    }
+
+    /// The header's visible text, without escape sequences.
+    fn text_of(line: &[u8]) -> String {
+        let s = String::from_utf8_lossy(line);
+        let mut out = String::new();
+        let mut esc = false;
+        for c in s.chars() {
+            match (esc, c) {
+                (_, '\x1b') => esc = true,
+                (true, c) if c.is_ascii_alphabetic() => esc = false,
+                (true, _) => {}
+                (false, c) => out.push(c),
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn narrow_pane_shows_status_instead_of_device_name() {
+        let (line, _, _) = header_line(48, ("iPhone 18 Pro", "iOS 27.2"), ("Tap login · click it", OK), None, true);
+        let text = text_of(&line);
+        assert!(text.contains("Tap login · click it"), "{text:?}");
+        assert!(!text.contains("iPhone"), "{text:?}");
+    }
+
+    #[test]
+    fn wide_pane_keeps_device_name_with_status() {
+        let (line, _, _) = header_line(100, ("iPhone 18 Pro", "iOS 27.2"), ("Tap login · click it", OK), None, true);
+        let text = text_of(&line);
+        assert!(text.contains("iPhone 18 Pro · iOS 27.2") && text.contains("Tap login"), "{text:?}");
     }
 
     #[test]
