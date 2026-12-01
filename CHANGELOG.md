@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.4...v1.1.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* stop the view panicking in narrow panes ([#21](https://github.com/MattJColes/herdr-ios-simulator/issues/21)) ([24bcd17](https://github.com/MattJColes/herdr-ios-simulator/commit/24bcd171bdd2f7fdeabf95a8dc16a84b15192845))
+
 ## [1.1.4](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.3...v1.1.4) (2026-11-30)
 
 
