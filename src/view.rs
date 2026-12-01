@@ -166,6 +166,9 @@ fn paint(out: &mut Vec<u8>, s: &str, fg: Rgb, bg: Rgb) {
 }
 
 fn clip(s: &str, n: usize) -> String {
+    if n == 0 {
+        return String::new(); // no room even for the ellipsis
+    }
     if s.chars().count() <= n {
         return s.to_string();
     }
@@ -644,6 +647,13 @@ mod tests {
         // Hovering the close button places its pill over all 4 cells; the others are bare icons.
         assert_eq!(slots.last(), Some(&(79 - BUTTON_COLS, PILL_BASE + 4, BUTTON_COLS)));
         assert_eq!(slots[0], (hits[0].x0 + 1, ICON_BASE, 2));
+    }
+
+    #[test]
+    fn narrow_pane_header_with_status_does_not_panic() {
+        // 48 cols leaves no room for status text after the title and buttons.
+        let (_, hits, _) = header_line(48, ("iPhone 18 Pro", "iOS 27.2"), ("Home (Ctrl-O)", FG), Some(30), true);
+        assert_eq!(hits.len(), 5);
     }
 
     #[test]
