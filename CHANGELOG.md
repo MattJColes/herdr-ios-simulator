@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.6](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.5...v1.1.6) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** bump the cargo-minor-and-patch group with 2 updates ([#23](https://github.com/MattJColes/herdr-ios-simulator/issues/23)) ([27ad2dc](https://github.com/MattJColes/herdr-ios-simulator/commit/27ad2dc5606b40fc16aa07bfe81a455dbecf2d55))
+
 ## [1.1.5](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.4...v1.1.5) (2026-12-01)
 
 
