@@ -154,7 +154,7 @@ enum Cmd {
         #[arg(long)]
         if_present: bool,
     },
-    /// Started by herdr desktop's + menu: move into a split beside the last focused agent.
+    /// Split the view in the tab that opened herdr desktop's + menu.
     #[command(hide = true)]
     MenuOpen,
     /// Print usage notes for agents.
@@ -489,7 +489,7 @@ fn run(cli: Cli) -> R<()> {
         Cmd::InstallAgents => print(j, agent_setup::install_agents()?, json!({ "ok": true })),
         Cmd::InstallDesktop { if_present } => print(j, host::install_desktop(if_present)?, json!({ "ok": true })),
         Cmd::MenuOpen => {
-            if !host::split_beside_agent()? {
+            if !host::split_beside_opener()? {
                 view::run(cfg, cli.device.as_deref())?
             }
         }
