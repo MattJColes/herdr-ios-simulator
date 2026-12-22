@@ -48,7 +48,7 @@ herdr plugin install MattJColes/herdr-ios-simulator
 herdr shows the commands the plugin will run, builds it with `cargo build --release`, then sets it up:
 
 - links `herdr-ios` into `~/.local/bin`
-- in herdr desktop, adds **iOS Simulator** to the + menu (it opens as a split beside your agent), plus its own menu: open the simulator, Home, send a screenshot or errors to the agent, set up agents, and shut down
+- in herdr desktop, adds **iOS Simulator** to the + menu (it opens in a split in the current tab), plus its own menu: open the simulator, Home, send a screenshot or errors to the agent, set up agents, and shut down
 - teaches Claude Code, Codex, OpenCode and Pi to reach for `herdr-ios` whenever you ask to run or debug an iOS app, in every project (only the agents you have installed)
 
 herdr also re-links the CLI and refreshes the desktop entries each time it starts. A failed step does not stop the install; to rerun one yourself: `herdr-ios install-cli`, `herdr-ios install-desktop` or `herdr-ios install-agents`.

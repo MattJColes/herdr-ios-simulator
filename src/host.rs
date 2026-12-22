@@ -193,14 +193,26 @@ fn desktop_place(ls: &Value, terminal: &str) -> Option<(String, String)> {
         .filter(|(_, p)| !p.is_empty())
 }
 
-/// Started from herdr desktop's + menu, the View opens in a tab of its own: re-open it in a
-/// split right of the last focused agent and close that tab. False (stay put) with no agent.
-// ponytail: "last focused agent" stands in for "the tab you were on"; herdr reports no tab history.
-pub fn split_beside_agent() -> R<bool> {
+/// Desktop inserts the + menu tab immediately after the selected tab in the same space.
+fn opener<'a>(ls: &'a Value, me: &str, last: Option<&str>) -> Option<&'a str> {
+    let tabs = ls["spaces"].as_array()?.iter().filter_map(|sp| sp["tabs"].as_array());
+    let pair = tabs
+        .flat_map(|tabs| tabs.windows(2))
+        .find(|pair| pair[1]["terminals"].as_array().is_some_and(|ts| ts.iter().any(|t| t["terminal"] == me)))?;
+    let terminals = pair[0]["terminals"].as_array()?;
+    // Desktop doesn't report pane focus here. Prefer an agent, then a shell.
+    let agents = || terminals.iter().filter(|t| t["status"].is_string());
+    let target = agents().find(|t| last.is_some_and(|id| t["terminal"] == id)).or_else(|| agents().next()).or_else(|| terminals.first())?;
+    target["terminal"].as_str().filter(|id| !id.is_empty())
+}
+
+/// Keep the new tab when there's no opener to split beside.
+pub fn split_beside_opener() -> R<bool> {
     let me = env("HC_TERMINAL_ID").ok_or("not in a herdr desktop terminal")?;
-    let Some(agent) = run("herdr-app", &["status"])?["agent"].as_str().filter(|a| *a != me).map(String::from) else { return Ok(false) };
+    let status = run("herdr-app", &["status"])?;
     let ls = run("herdr-app", &["ls"])?;
-    let (Some((_, pane)), Some((my_tab, _))) = (desktop_place(&ls, &agent), desktop_place(&ls, &me)) else { return Ok(false) };
+    let Some(beside) = opener(&ls, &me, status["agent"].as_str()) else { return Ok(false) };
+    let (Some((_, pane)), Some((my_tab, _))) = (desktop_place(&ls, beside), desktop_place(&ls, &me)) else { return Ok(false) };
     let exe = std::fs::canonicalize(std::env::current_exe()?)?.display().to_string();
     let argv = serde_json::to_string(&[exe.as_str(), "pane"])?;
     let made = run("herdr-app", &["do", "pane.split", "--direction", "right", "--pane", &pane, "--argv", &argv])?;
@@ -324,5 +336,23 @@ mod tests {
         assert_eq!(desktop_place(&v, "t5").map(|(_, p)| p).as_deref(), Some("p5"));
         assert_eq!(space_of(&v, "t4").as_deref(), Some("sp1"));
         assert_eq!(space_of(&v, "t9"), None);
+    }
+
+    #[test]
+    fn menu_split_stays_in_the_opening_tab() {
+        let ls = json!({"spaces": [
+            {"tabs": [{"terminals": [{"terminal": "remote", "status": "idle"}]}]},
+            {"tabs": [
+                {"terminals": [{"terminal": "shell"}]},
+                {"terminals": [{"terminal": "other"}, {"terminal": "first", "status": "idle"}, {"terminal": "last", "status": "working"}]},
+                {"terminals": [{"terminal": "menu"}]}
+            ]}
+        ]});
+        assert_eq!(opener(&ls, "menu", Some("remote")), Some("first"));
+        assert_eq!(opener(&ls, "menu", Some("last")), Some("last"));
+        assert_eq!(opener(&ls, "menu", None), Some("first"));
+        assert_eq!(opener(&ls, "other", Some("last")), Some("shell"));
+        assert_eq!(opener(&ls, "shell", Some("remote")), None);
+        assert_eq!(opener(&ls, "missing", None), None);
     }
 }
