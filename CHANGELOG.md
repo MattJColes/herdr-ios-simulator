@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.7](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.6...v1.1.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump resvg from 0.50.0 to 0.51.0 ([#28](https://github.com/MattJColes/herdr-ios-simulator/issues/28)) ([09727ed](https://github.com/MattJColes/herdr-ios-simulator/commit/09727edb4f4a37cf3e4b457deff797cebbe364e5))
+* **deps:** bump the actions group with 2 updates ([#26](https://github.com/MattJColes/herdr-ios-simulator/issues/26)) ([fe54828](https://github.com/MattJColes/herdr-ios-simulator/commit/fe5482861782aea0cf024f119f4ffee5ca7d9392))
+* **deps:** bump the cargo-minor-and-patch group with 2 updates ([#27](https://github.com/MattJColes/herdr-ios-simulator/issues/27)) ([7016b91](https://github.com/MattJColes/herdr-ios-simulator/commit/7016b91e968f9d6c03a4319c02814b8516a022a3))
+* open the + menu view in the current tab and space ([#30](https://github.com/MattJColes/herdr-ios-simulator/issues/30)) ([1806765](https://github.com/MattJColes/herdr-ios-simulator/commit/18067655cec8a385707b8a6ca541de8816c73cd6))
+
 ## [1.1.6](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.5...v1.1.6) (2026-12-02)
 
 
