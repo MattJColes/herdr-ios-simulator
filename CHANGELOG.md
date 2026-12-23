@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.8](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.7...v1.1.8) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 in the actions group ([#32](https://github.com/MattJColes/herdr-ios-simulator/issues/32)) ([1edfa86](https://github.com/MattJColes/herdr-ios-simulator/commit/1edfa868c32e1d6a3b4e7d9a7632ff3e9b7175d6))
+* **deps:** bump zune-jpeg from 0.5.15 to 0.5.17 in the cargo-minor-and-patch group ([#31](https://github.com/MattJColes/herdr-ios-simulator/issues/31)) ([86ed69c](https://github.com/MattJColes/herdr-ios-simulator/commit/86ed69c7ba8c524cfb55951b1688f982f12e011a))
+
 ## [1.1.7](https://github.com/MattJColes/herdr-ios-simulator/compare/v1.1.6...v1.1.7) (2026-12-22)
 
 
